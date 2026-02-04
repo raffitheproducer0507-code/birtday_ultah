@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For My Eli 💖</title>
+
+<style>
+/* 1️⃣ GLOBAL STYLES */
+* {
+  box-sizing: border-box;
+  font-family: 'Comic Sans MS', cursive;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #ffc1d9, #ffe4ec);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+section {
+  width: 100%;
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px 20px;
+  animation: cinematicFade 0.8s ease-out;
+}
+
+@keyframes cinematicFade {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 2️⃣ UI ELEMENTS */
+h1 { font-size: 1.8rem; color: #ff4d6d; margin-bottom: 10px; text-shadow: 2px 2px 0 white; }
+p { font-size: 1rem; color: #555; margin-bottom: 20px; }
+
+button {
+  border: none;
+  padding: 15px 30px;
+  border-radius: 50px;
+  background: #ff8fab;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(255, 143, 171, 0.4);
+  transition: 0.3s;
+  width: 85%;
+  max-width: 300px;
+  margin-bottom: 15px;
+}
+button:active { transform: scale(0.95); }
+.btn-main { background: #ff4d6d; }
+
+/* 3️⃣ GAME SYSTEMS */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px; width: 90vw; max-width: 320px;
+}
+.cell {
+  aspect-ratio: 1/1; background: white;
+  border-radius: 10px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 1.5rem; box-shadow: 0 4px 0 #ddd;
+}
+.cell.safe { background: #ffc2d1; color: #ff4d6d; }
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px; width: 90vw; max-width: 320px;
+}
+.card {
+  aspect-ratio: 3/4; background: #ff8fab;
+  border-radius: 10px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 1.8rem; color: transparent;
+  transition: transform 0.4s;
+}
+.card.flipped { background: white; transform: rotateY(180deg); color: initial; }
+
+.status-bar { font-size: 1.2rem; margin-bottom: 15px; color: #ff4d6d; font-weight: bold; }
+
+/* 4️⃣ PHOTO & SURAT BOX */
+.photo {
+  width: 160px; height: 160px;
+  border-radius: 50%; object-fit: cover;
+  border: 6px solid white; margin-bottom: 25px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+#surat-box {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  padding: 25px; border-radius: 20px;
+  width: 90%; max-width: 400px;
+}
+#surat-text { font-size: 1.05rem; line-height: 1.8; color: #444; text-align: left; }
+
+input {
+  width: 85%; max-width: 300px;
+  padding: 15px; border-radius: 25px;
+  border: 2px solid #ff8fab; text-align: center;
+  font-size: 1rem; outline: none;
+}
+
+/* 🎁 GIFT PAGE 1 */
+#page-1 { display: flex; }
+.gift-container { animation: float 3s infinite ease-in-out; cursor: pointer; }
+.gift { width: 140px; height: 110px; background: #ff6f91; border-radius: 15px; position: relative; }
+.gift::before { content: ''; position: absolute; width: 110%; height: 20px; background: #ff4d6d; top: -15px; left: -5%; border-radius: 10px; }
+.bow { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 60px; height: 30px; background: #ff4d6d; border-radius: 50px; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" src="sky.mp3" loop></audio>
+<audio id="typingSound" src="typing.mp3"></audio>
+
+<section id="page-1">
+  <div class="gift-container" onclick="openGift()">
+    <div class="gift"><div class="bow"></div></div>
+    <p style="margin-top:30px; color:#ff4d6d; font-weight:bold;">TAP UNTUK MEMBUKA 💖</p>
+  </div>
+</section>
+
+<section id="page-2">
+  <h1>Hai Eli... 😊</h1>
+  <p>Maafin aku ya buat semalam. Aku punya sesuatu buat kamu:</p>
+  <button class="btn-main" onclick="showGift()">Penebus Dosa 🎁</button>
+  <button onclick="startBomb()">Game Bom 💣</button>
+  <button onclick="startMemory()">Memory Game 🧩</button>
+</section>
+
+<section id="page-bomb">
+  <h1>Cari yang Aman 💣</h1>
+  <div class="grid" id="bombGrid"></div>
+</section>
+
+<section id="page-memory">
+  <h1>Buktikan Fokusmu! 🧠</h1>
+  <div class="status-bar" id="livesDisplay">Nyawa: ❤️❤️❤️</div>
+  <div class="memory-grid" id="memoryGrid"></div>
+</section>
+
+<section id="page-jengkol"><h1>😈 KENA JENGKOL!</h1><p>Apa pendapatmu tentang <b>JENGKOL?</b></p><input id="j1" placeholder="Jawabanmu..."><br><br><button onclick="submitInt()">Kirim</button></section>
+<section id="page-marsha"><h1>😈 UPS, SALAH!</h1><p>Kenapa <b>MARSHA</b> bisa jadi Beruang?</p><input id="m1" placeholder="Jawabanmu..."><br><br><button onclick="submitInt()">Kirim</button></section>
+<section id="page-nyanyi"><h1>Yeay Menang! 🎉</h1><p>Aku bakal nyanyiin <b>2 lagu</b> sebagai permintaan maaf 🎶</p><button onclick="backMenu()">Balik ke Menu 💗</button></section>
+<section id="page-ganteng"><h1>😎 PENAWAR NGAMBEK</h1><p>Tatap 5 detik biar keselnya ilang:</p><img src="ganteng.jpg" class="photo"><button onclick="backMenu()">Udah nggak ngambek 💗</button></section>
+
+<section id="page-gift">
+  <img src="eli.jpg" class="photo">
+  <div id="surat-box">
+    <div id="surat-text"></div>
+  </div>
+  <div id="coupon-area" style="display:none; margin-top:20px;">
+    <button class="btn-main" onclick="alert('Kupon Berhasil Diklaim! Kirim screenshot ini ke aku ya ❤️')">🎟️ KLAIM KUPON ANTI-NGAMBEK</button>
+  </div>
+  <br>
+  <button onclick="backMenu()">Kembali 💗</button>
+</section>
+
+<script>
+const pages = document.querySelectorAll("section");
+const bgm = document.getElementById("bgm");
+const typingSound = document.getElementById("typingSound");
+let typingTimeout;
+
+function showPage(id) {
+  pages.forEach(p => p.style.display = "none");
+  document.getElementById(id).style.display = "flex";
+}
+
+function openGift() {
+  bgm.volume = 0; bgm.play().catch(()=>{});
+  let v = 0; let fade = setInterval(() => { v += 0.05; bgm.volume = Math.min(v, 1); if (v >= 1) clearInterval(fade) }, 200);
+  showPage("page-2");
+}
+
+function backMenu() { showPage("page-2"); }
+function submitInt() { alert("Wkwkwk ada-ada aja jawabannya! 😂"); backMenu(); }
+
+/* 💣 GAME BOM */
+function startBomb() {
+  showPage("page-bomb");
+  const grid = document.getElementById("bombGrid");
+  grid.innerHTML = "";
+  const bombIndices = [];
+  while(bombIndices.length < 4) {
+    let r = Math.floor(Math.random() * 25);
+    if(!bombIndices.includes(r)) bombIndices.push(r);
+  }
+  let safeFound = 0;
+  for (let i = 0; i < 25; i++) {
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.onclick = () => {
+      if (c.clicked) return;
+      c.clicked = true;
+      if (bombIndices.includes(i)) {
+        c.textContent = "💣"; setTimeout(() => showPage("page-jengkol"), 700);
+      } else {
+        c.textContent = "💖"; c.classList.add("safe");
+        safeFound++; if (safeFound === 21) setTimeout(() => showPage("page-nyanyi"), 700);
+      }
+    };
+    grid.appendChild(c);
+  }
+}
+
+/* 🧠 MEMORY GAME */
+let memoryLives = 3;
+function startMemory() {
+  showPage("page-memory");
+  memoryLives = 3; updateLives();
+  const grid = document.getElementById("memoryGrid");
+  grid.innerHTML = "";
+  const icons = ['🌸','🌸','🎀','🎀','⭐','⭐','🍭','🍭','🍦','🍦','🎈','🎈','🐱','🐱','🧸','🧸'];
+  const shuffled = icons.sort(() => Math.random() - 0.5);
+  let openCards = [];
+  shuffled.forEach(icon => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.icon = icon;
+    card.onclick = () => {
+      if (openCards.length === 2 || card.classList.contains("flipped")) return;
+      card.textContent = icon; card.classList.add("flipped");
+      openCards.push(card);
+      if (openCards.length === 2) {
+        if (openCards[0].dataset.icon === openCards[1].dataset.icon) {
+          openCards = [];
+          if (document.querySelectorAll(".card.flipped").length === 16) setTimeout(() => showPage("page-ganteng"), 700);
+        } else {
+          memoryLives--; updateLives();
+          setTimeout(() => {
+            if (memoryLives <= 0) showPage("page-marsha");
+            else { openCards.forEach(c => { c.textContent = ""; c.classList.remove("flipped"); }); openCards = []; }
+          }, 700);
+        }
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+function updateLives() { document.getElementById("livesDisplay").textContent = "Nyawa: " + "❤️".repeat(memoryLives); }
+
+/* ✉️ SURAT TEBUS DOSA */
+function showGift() {
+  showPage("page-gift");
+  document.getElementById("coupon-area").style.display = "none";
+  const text = `Hai Eli Sayang... 💖
+
+Aku tahu tadi malam mungkin nggak sesuai ekspektasi kamu, dan aku minta maaf banget ya buat itu. Maafin aku yang kadang kurang peka pas momen spesial kamu... 🥺
+
+Tapi semaleman aku kepikiran dan akhirnya bikin ini sebagai penebus dosa. Aku nggak mau hari ini kamu masih mendung gara-gara aku.
+
+Sebagai gantinya, kamu berhak dapet:
+1. Satu hari bebas marah (aku pasrah) 😤
+2. Makan enak pilihan kamu sepuasnya 🍦
+3. Pelukan paling lama pas kita ketemu 🫂
+
+Jangan ngambek lagi ya? I love you, Eli! 😁`;
+  typeWriter(text, "surat-text", 60);
+}
+
+function typeWriter(text, id, speed) {
+  clearTimeout(typingTimeout);
+  const el = document.getElementById(id);
+  el.innerHTML = ""; let i = 0;
+  function type() {
+    if (i < text.length) {
+      el.innerHTML += text[i] === "\n" ? "<br>" : text[i];
+      typingSound.currentTime = 0; typingSound.play().catch(()=>{});
+      i++; typingTimeout = setTimeout(type, speed);
+    } else {
+      document.getElementById("coupon-area").style.display = "block";
+    }
+  }
+  type();
+}
+</script>
+</body>
+</html>
